@@ -1,0 +1,33 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.DotSettings.user
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# User secrets & environment files
+secrets.json
+.env
+.env.*
+!.env.example
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs
+logs/
+*.log
