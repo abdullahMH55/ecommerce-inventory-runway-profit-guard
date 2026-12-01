@@ -4,17 +4,18 @@
 
 ## Ready for Next Sprint
 
-- [Pending Sprint 1 Planning]
+- [Pending Sprint 1 Planning after Core Entities review]
 
 ## Icebox / Future Epics
 
-- [Future capabilities deferred to keep vertical slices thin]
+- **EPIC-ICE-01:** Per-SKU minimum margin floor overrides (deferred from MVP; MVP enforces order-level `MarginFloor` only).
+- **EPIC-ICE-02:** Multi-currency order conversion (deferred from MVP; MVP uses one fixed currency per merchant).
 
 ## Tracked Tech Debt
 
 | ID | Description | Origin Sprint | Impact / Risk | Target Sprint |
 | :--- | :--- | :--- | :--- | :--- |
-| `TD-01` | [Example: Replace polling with transactional outbox] | Sprint 2 | Medium | Sprint 3 |
+| — | None yet | — | — | — |
 
 ## Completed Sprints Archive
 

@@ -15,19 +15,20 @@
 
 | Term | Business Meaning |
 | :--- | :--- |
-| `SKU` | Unique Stock Keeping Unit sold by a merchant, carrying a Unit Cost (COGS), supplier lead time, and safety stock threshold. |
+| `SKU` | Unique Stock Keeping Unit sold by a merchant, carrying a fixed Unit Cost (COGS), supplier lead time, and safety stock threshold. |
 | `COGS` | Cost of Goods Sold per unit at the time of sale (historical orders preserve the unit cost recorded when sold). |
-| `InventoryMovement` | Immutable append-only stock ledger entry (`Restock`, `OrderSale`, `ReturnOrCancellation`, `ManualAdjustment`). Stock is never overwritten directly. |
-| `MarginFloor` | Merchant-configured minimum acceptable net profit threshold (with optional per-SKU override). |
-| `DaysOfCover` | Estimated remaining days of stock based on current inventory and rolling sales velocity. |
+| `InventoryMovement` | Immutable append-only stock ledger entry with 4 fixed types: `Restock` (+), `OrderSale` (-), `ReturnRestock` (+), and `ManualAdjustment` (+/-). Stock is never overwritten directly. |
+| `MarginFloor` | Merchant-configured order-level minimum acceptable net profit threshold (percentage or fixed amount). |
+| `DaysOfCover` | Estimated remaining days of stock based on current inventory and rolling sales velocity (calculated from `OrderSale` movements only). |
 | `DraftPurchaseOrder` | System-generated reorder proposal (`PendingApproval`) created when `DaysOfCover` drops below supplier lead time + safety stock. |
 
 ## 3. Core Business Rules
 
-- **BR-01 (Order-Level Profit-Guard):** Margin evaluation runs on the **entire order** (`OrderRevenue - (Sum(LineItem COGS) + ShippingCost + GatewayFee + Discounts)`), not per individual line item. Low-margin loss-leader items pass if the overall order meets the merchant's `MarginFloor`; otherwise, the order is `Flagged / Held`.
-- **BR-02 (Immutable Cost Snapshot):** Merchants configure and can update SKU unit cost (`COGS`), while completed/historical orders retain the unit cost from the time of purchase.
-- **BR-03 (Append-Only Inventory Ledger):** All stock changes are recorded as categorized `InventoryMovement` entries (`Restock`, `OrderSale`, `ReturnOrCancellation`, `ManualAdjustment`) rather than mutating a static quantity field.
-- **BR-04 (Runway & Reorder Trigger):** When a SKU's `DaysOfCover` drops below `SupplierLeadTime + SafetyStockDays`, the system creates a `DraftPurchaseOrder` for merchant approval.
+- **BR-01 (Order-Level Profit-Guard):** Margin evaluation runs on the **entire order** (comparing net revenue after discounts against COGS + actual shipping cost + payment gateway fee). If the overall order meets the merchant's `MarginFloor` (configured as a % or fixed amount), it is `Approved` even if one loss-leader SKU has low margin; otherwise, the order is `Flagged / Held` for manual review. Per-SKU minimum margin overrides are deferred post-MVP.
+- **BR-02 (Single Currency & Default Gateway Fee):** Each merchant operates in **one fixed currency** for the MVP (no multi-currency conversion). Merchants can also configure a default gateway fee percentage in their settings used when an incoming order webhook omits the fee.
+- **BR-03 (Immutable Cost Snapshot):** Merchants configure and can update SKU unit cost (`COGS`), while completed/historical orders retain the unit cost from the time of purchase.
+- **BR-04 (Append-Only Inventory Ledger & Velocity Separation):** Stock changes are strictly categorized into 4 types—`Restock`, `OrderSale`, `ReturnRestock`, and `ManualAdjustment`—never free text. Only `OrderSale` counts toward Sales Velocity; `ManualAdjustment` affects current stock balance without skewing velocity.
+- **BR-05 (Runway & Reorder Trigger):** When a SKU's `DaysOfCover` drops below `SupplierLeadTime + SafetyStockDays`, the system creates a `DraftPurchaseOrder` for merchant approval.
 
 ## 4. Non-Functional Requirements (NFRs)
 
@@ -39,7 +40,6 @@
 
 | Date | Story | Question Asked by Developer | `[PO]` Decision |
 | :--- | :--- | :--- | :--- |
-| 2026-12-01 | S0 | What product and order costs are tracked, and who sets them? | Merchant inputs SKU Unit Cost (COGS); historical orders keep the cost at time of sale. Order-level costs include Shipping Cost, Payment Gateway Fee, and Discounts. |
-| 2026-12-01 | S0 | What types of inventory movements should be recorded? | Append-only categorized movements: `Restock / Purchase Receipt`, `OrderSale`, `Return / Cancellation`, and `ManualAdjustment`. |
-| 2026-12-01 | S0 | Is minimum profit floor enforced per product or per order? | Evaluated at the **order level** overall (merchants set a store-wide default floor with optional SKU override, but loss-leader items pass if total order margin passes). |
-| 2026-12-01 | S0 | Should `Flagged / Held` orders reserve/deduct stock temporarily or wait for approval? | `[Pending Developer Input]` |
+| 2026-12-01 | S0 | What product and order costs are tracked, and who sets them? | Merchant sets SKU fixed Unit Cost (COGS); order brings post-discount sale price, actual shipping cost, and gateway fee (with merchant default % fallback). Single currency per merchant in MVP. |
+| 2026-12-01 | S0 | What types of inventory movements should be recorded? | Fixed 4 enum types (no free text): `Restock` (+), `OrderSale` (-, counts for velocity), `ReturnRestock` (+), and `ManualAdjustment` (+/-, excluded from velocity). |
+| 2026-12-01 | S0 | Is minimum profit floor enforced per product or per order? | **Order-level only** for MVP (% or fixed amount) so loss-leader items pass if total order margin passes. Per-product minimum margin deferred to post-MVP Backlog. |
