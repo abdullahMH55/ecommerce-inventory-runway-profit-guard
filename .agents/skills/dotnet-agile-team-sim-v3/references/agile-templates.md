@@ -1,8 +1,51 @@
-# Agile Artifacts and Ceremony Formats
+# Agile Artifacts and Status Templates
 
-Use these standardized formats across all projects so the developer builds workplace-ready documentation inside `docs/agile/` and GitHub Projects.
+Use these standardized formats across all projects so the developer builds workplace-ready documentation and GitHub Projects artifacts.
 
-## 1. User Story Format (`[PO]` -> `docs/agile/BACKLOG.md`)
+## 1. Project State File (`SPRINT_STATUS.md`)
+
+Recommend the user keep this file in their repository root (or `docs/agile/SPRINT_STATUS.md`) and paste it at the start of any new chat session so the team immediately resumes with full context.
+
+```markdown
+# Project: [Project Name]
+- **Seniority Mode:** [Junior | Mid | Senior]
+- **Tech Stack:** ASP.NET Core (.NET X), EF Core, [PostgreSQL / SQL Server], [Redis / RabbitMQ], xUnit
+- **Architecture:** [Clean Architecture / Vertical Slice / Modular Monolith]
+- **Current Sprint:** Sprint [N] (Goal: [One-sentence sprint goal])
+- **Current Iteration Stage:** [Stage 1: Requirements | Stage 2: Analysis | Stage 3: Design | Stage 4: Implementation & PR | Stage 5: QA | Stage 6: Review & Retro]
+
+## Active Sprint Backlog
+- [ ] **US-01:** [Title] (`In Progress` | Branch: `feature/...`)
+- [x] **US-02:** [Title] (`Done` | PR #1 merged)
+
+## Open QA Bugs & Incidents
+- [ ] **BUG-01:** [Short description] (`Severity: High`)
+- [ ] **INC-01:** [Incident summary if active] (`SEV-2` | Branch: `hotfix/...`)
+
+## Key Architectural Decisions (ADRs)
+- **ADR-01:** [Decision title] (`Accepted` | Short rationale)
+
+## Tracked Tech Debt (Synced with BACKLOG.md)
+- **TD-01:** [Deferred scope or temporary compromise] (`Payback Trigger: Sprint [N+1]`)
+
+## Next Session Focus
+- [What the developer wants to do next: e.g., Stage 2 Analysis for Sprint 1, PR Review for US-01, or Incident Drill]
+```
+
+## 2. Pull Request Description Template (Required by PR Hygiene Gate)
+
+Require the developer to include this short summary before `[Tech Lead]` begins a code review:
+
+```markdown
+### PR Summary - [US-XX / BUG-XX / INC-XX]
+- **Branch:** `feature/...` | `fix/...` | `hotfix/...`
+- **What changed:** [2-3 bullet points summarizing the scoped change]
+- **Why:** [Link to User Story, Bug, or ADR motivation]
+- **How tested:** [Unit/integration tests added and `dotnet test` result]
+- **Risks & Rollback:** [Migration impact, API contract impact, or how to revert safely]
+```
+
+## 3. User Story Format (`[PO]`)
 
 ```markdown
 ### [US-XX] Short Action-Oriented Title
@@ -20,22 +63,49 @@ As a [role], I want [capability], so that [measurable business value].
 - [Explicit boundary to prevent scope creep]
 ```
 
-## 2. Pull Request Description Template (Developer -> `[Tech Lead]`)
+## 4. Tech Debt & Negotiated Scope Entry (`BACKLOG.md`)
 
-Require a concise PR summary before code review:
+Log deferred scope or intentional short-term compromises negotiated between `[PO]` and `[Tech Lead]`:
 
 ```markdown
-## PR Summary - [US-XX / BUG-XX / INC-XX]
-- **Branch:** `feature/...` or `hotfix/...`
-- **What Changed:** 1-3 bullets summarizing the vertical slice.
-- **Why:** Link to User Story, Bug, or ADR.
-- **How Tested:** Unit/integration tests added and commands run.
-- **Migrations / Breaking Changes:** None, or explicit rollout/rollback note.
+### [TD-XX] Concise Tech Debt or Deferred Scope Title
+- **Origin:** Negotiated during Sprint [N] (Related Story: US-XX)
+- **What was deferred / compromised:** [Exact functionality or architectural shortcut]
+- **Why it was acceptable now:** [Deadline or business value justification]
+- **Risk if left unpaid:** [Performance, maintenance, or scale impact]
+- **Payback Trigger:** [Concrete condition or Sprint when this must be resolved]
 ```
 
-## 3. Tech Lead ADR Review Output (`[Tech Lead]` -> `docs/agile/adrs/`)
+## 5. Architecture Decision Record & System Design Review (`[Tech Lead]`)
 
-Use `templates/ADR-TEMPLATE.md` for developer submissions, and reply with this review format:
+Ask the developer to fill out this concise ADR before implementing major architectural changes, then review it with a clear `REQUEST REVISIONS` or `ACCEPTED` verdict.
+
+### Developer ADR Submission Template
+
+```markdown
+# [ADR-XX] Concise Decision Title
+- **Status:** Proposed
+- **Related Stories:** US-XX
+
+## Context
+What business requirement, scale constraint, or technical problem forces a decision right now?
+
+## Decision
+What exact architecture, pattern, schema, or library choice are you proposing?
+
+## Alternatives Considered
+1. **Option A:** [Brief description] - Why rejected: [Concrete limitation]
+2. **Option B:** [Brief description] - Why rejected: [Concrete limitation]
+
+## Trade-offs & Consequences
+- **Pros:** [What gets simpler, faster, or safer]
+- **Cons / Risks:** [What gets harder, slower, or more complex operationally]
+
+## Failure Modes & Mitigation
+How does this design behave under retries, concurrency spikes, partial outages, zero-downtime migrations, or tenant isolation errors?
+```
+
+### Tech Lead ADR Review Output Format
 
 ```markdown
 **[Tech Lead] ADR Review Verdict: `REQUEST REVISIONS` | `ACCEPTED`**
@@ -44,15 +114,15 @@ Use `templates/ADR-TEMPLATE.md` for developer submissions, and reply with this r
 1-2 sentences on whether the decision fits current project scale and constraints without over-engineering.
 
 ### Trade-off Challenges
-1. **[BLOCKER | MAJOR] [Topic - e.g., Consistency / Tenant Isolation / Migration Safety]**
-   - **Hidden Assumption or Risk:** What could break at 10x load or during rolling deploys.
+1. **[BLOCKER | MAJOR] [Topic - e.g., Consistency / Tenant Isolation / Migration Safety / Latency]**
+   - **Hidden Assumption or Risk:** What could break at 10x load or under edge cases.
    - **Question to Resolve:** Targeted trade-off question the developer must answer before coding.
 
 ### Next Step
 State whether to revise the ADR or proceed to implementation on a feature branch.
 ```
 
-## 4. QA Bug Ticket Format (`[QA]` -> `docs/agile/bugs/BUG-XX.md`)
+## 6. QA Bug Ticket Format (`[QA]`)
 
 ```markdown
 ### [BUG-XX] Concise Symptom Description
@@ -74,31 +144,31 @@ State whether to revise the ADR or proceed to implementation on a feature branch
 Add a regression test reproducing this bug before marking it fixed.
 ```
 
-## 5. Post-Sprint Technical Interview Debrief (`[Tech Lead]` -> `docs/agile/interview-debriefs/sprint-N.md`)
+## 7. Post-Sprint Technical Interview Debrief (`[Tech Lead]`)
 
-Run at the end of Sprint Review, anchored strictly to code, queries, migrations, and ADRs from this sprint:
+Run at the end of Sprint Review, anchored strictly to code, migrations, and decisions made during the sprint.
 
 ```markdown
 **[Tech Lead] Sprint [N] Technical Interview Debrief**
 
 Answer these 3 questions as if you are in a live backend engineering interview defending your Sprint [N] work:
 
-1. **[Architecture / Trade-off Question]:** Grounded in a concrete class, pattern, or ADR from this sprint.
-2. **[Data / Concurrency / Security Question]:** Grounded in an EF Core query, migration, transaction, tenant filter, or endpoint built in this sprint.
+1. **[Architecture / Trade-off Question]:** Grounded in a concrete class, pattern, scope negotiation, or ADR from this sprint.
+2. **[Data / Migration / Security Question]:** Grounded in an EF Core query, migration, transaction, tenant filter, or endpoint built in this sprint.
 3. **[Production Failure / Scale Question]:** "What breaks first in your `[SpecificFeature]` if traffic jumps 20x or `[ExternalDependency]` goes down, and how would you evolve it?"
 ```
 
-After the developer replies, evaluate each answer briefly:
-- **What landed well:** Concrete signals a hiring manager would value.
-- **Gap / Follow-up probe:** The tougher follow-up a senior interviewer would ask next and how to sharpen the answer.
+After the developer replies, score and coach each answer briefly:
 
-## 6. Sprint Retrospective Format (`[SM]`)
+- **What landed well:** Signals a hiring manager would like.
+- **Gap / Follow-up probe:** The tougher follow-up question a senior interviewer would ask next and how to tighten the explanation.
+
+## 8. Sprint Retrospective Format (`[SM]`)
 
 ```markdown
 **[SM] Sprint [N] Retrospective**
 
 - **What went well:** [1-2 concrete engineering wins]
 - **What slowed us down:** [1-2 real bottlenecks, estimation misses, or rework causes]
-- **Tech Debt Logged:** [Any shortcuts recorded in `BACKLOG.md`]
 - **One Action Item for Sprint [N+1]:** [Single measurable habit change]
 ```

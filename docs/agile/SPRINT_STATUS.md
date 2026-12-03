@@ -4,7 +4,8 @@
 - **Architecture:** Clean Architecture (Modular Monolith)
 - **Seniority Mode:** Junior (`Junior` | `Mid` | `Senior`)
 - **Current Sprint:** Sprint 0 (Goal: Align business vision, lock core entities, initialize .NET 10 solution & GitHub workspace)
-- **Last Updated:** 2026-12-01
+- **Current Iteration Stage:** Sprint 0 Kickoff (Closing S0-03; next: Stage 1 - Requirements / Sprint 1 Planning)
+- **Last Updated:** 2026-12-03
 
 ## Active Sprint Backlog
 
