@@ -3,15 +3,15 @@
 - **Tech Stack:** ASP.NET Core (.NET 10 LTS), EF Core, SQL Server, xUnit (Redis & full Docker/Testcontainers deferred to Sprint 2 per YAGNI)
 - **Architecture:** Clean Architecture (Modular Monolith)
 - **Seniority Mode:** Junior (`Junior` | `Mid` | `Senior`)
-- **Current Sprint:** Sprint 0 (Goal: Align business vision, lock core entities, initialize .NET 10 solution & GitHub workspace)
-- **Current Iteration Stage:** Sprint 0 Kickoff (Closing S0-03; next: Stage 1 - Requirements / Sprint 1 Planning)
-- **Last Updated:** 2026-12-03
+- **Current Sprint:** Sprint 1 (Goal: Enable merchant registration, catalog setup, opening stock ledger, and automatic Profit-Guard order evaluation)
+- **Current Iteration Stage:** Stage 2: Analysis
+- **Last Updated:** 2026-12-04
 
 ## Active Sprint Backlog
 
-- [x] **S0-01:** Clarify Sprint 0 MVP business rules with `[PO]` (`REQUIREMENTS.md` updated) (`Done`)
-- [x] **S0-02:** Initialize Clean Architecture `.NET 10` solution (5 projects), GitHub Repo, and GitHub Projects Board (`Done`)
-- [ ] **S0-03:** Propose and confirm 4–5 initial core domain entities & relationships before Sprint 1 Planning (`In Progress`)
+- [ ] **US-01:** Register Merchant Settings & Product Catalog (`2 pts` | `High` | `Stage 2: Analysis`)
+- [ ] **US-02:** Record Inventory Movements & Query Current Stock (`3 pts` | `High` | `Stage 2: Analysis`)
+- [ ] **US-03:** Ingest Order & Evaluate Profit-Guard Margin (`5 pts` | `High` | `Stage 2: Analysis`)
 
 ## Open QA Bugs & Production Incidents
 
@@ -27,4 +27,4 @@
 
 ## Next Session Focus
 
-- Review developer's proposed 4–5 Core Entities and relationships (`S0-03`), close Sprint 0, and launch **Sprint 1 Planning**.
+- Complete **Stage 2: Lightweight Analysis** for Sprint 1 (`Order` State Transitions & Edge-Case Matrix) and get `[Tech Lead]` sign-off before **Stage 3: Lightweight Design**.

@@ -24,7 +24,14 @@
 
 ## 3. Core Business Rules
 
-- **BR-01 (Order-Level Profit-Guard):** Margin evaluation runs on the **entire order** (comparing net revenue after discounts against COGS + actual shipping cost + payment gateway fee). If the overall order meets the merchant's `MarginFloor` (configured as a % or fixed amount), it is `Approved` even if one loss-leader SKU has low margin; otherwise, the order is `Flagged / Held` for manual review. Per-SKU minimum margin overrides are deferred post-MVP.
+- **BR-01 (Order-Level Profit-Guard & Exact Formulas):** Margin evaluation runs on the **entire order** using these exact MVP formulas:
+  - `ItemsRevenue = SUM(Item.UnitSellingPrice * Item.Quantity)`
+  - `NetRevenue = ItemsRevenue - DiscountAmount`
+  - `TotalCOGS = SUM(Product.UnitCost * Item.Quantity)` (stored on `OrderItem` as `UnitCostSnapshot`)
+  - `GatewayFeeAmount = NetRevenue * ((Order.GatewayFeePercentage ?? Merchant.DefaultGatewayFeePercentage) / 100)`
+  - `NetProfit = NetRevenue - TotalCOGS - ShippingCost - GatewayFeeAmount`
+  - `NetMarginPercentage = (NetProfit / NetRevenue) * 100`
+  - **Decision Rule:** If `NetRevenue <= 0` (e.g., 100% discount) or `NetMarginPercentage < Merchant.MinimumNetMarginPercentage`, the order is `FlaggedForReview`; otherwise `Approved`. In both `Approved` and `FlaggedForReview`, `OrderSale` movements are recorded immediately to reserve stock. Orders exceeding available stock are rejected (`409 Conflict`). Per-SKU minimum margin overrides are deferred post-MVP.
 - **BR-02 (Single Currency & Default Gateway Fee):** Each merchant operates in **one fixed currency** for the MVP (no multi-currency conversion). Merchants can also configure a default gateway fee percentage in their settings used when an incoming order webhook omits the fee.
 - **BR-03 (Immutable Cost Snapshot):** Merchants configure and can update SKU unit cost (`COGS`), while completed/historical orders retain the unit cost from the time of purchase.
 - **BR-04 (Append-Only Inventory Ledger & Velocity Separation):** Stock changes are strictly categorized into 4 types—`Restock`, `OrderSale`, `ReturnRestock`, and `ManualAdjustment`—never free text. Only `OrderSale` counts toward Sales Velocity; `ManualAdjustment` affects current stock balance without skewing velocity.
@@ -43,3 +50,5 @@
 | 2026-12-01 | S0 | What product and order costs are tracked, and who sets them? | Merchant sets SKU fixed Unit Cost (COGS); order brings post-discount sale price, actual shipping cost, and gateway fee (with merchant default % fallback). Single currency per merchant in MVP. |
 | 2026-12-01 | S0 | What types of inventory movements should be recorded? | Fixed 4 enum types (no free text): `Restock` (+), `OrderSale` (-, counts for velocity), `ReturnRestock` (+), and `ManualAdjustment` (+/-, excluded from velocity). |
 | 2026-12-01 | S0 | Is minimum profit floor enforced per product or per order? | **Order-level only** for MVP (% or fixed amount) so loss-leader items pass if total order margin passes. Per-product minimum margin deferred to post-MVP Backlog. |
+| 2026-12-04 | US-03 | Does `UnitCost` mean purchase cost or profit, and what is the exact `NetProfit` / `NetMarginPercentage` formula? | `UnitCost` is purchase/manufacturing cost (COGS, e.g., `50`, not gross profit `20`). `NetRevenue = ItemsRevenue - DiscountAmount`; `GatewayFeeAmount = NetRevenue * (FeePct / 100)`; `NetProfit = NetRevenue - TotalCOGS - ShippingCost - GatewayFeeAmount`; `NetMarginPercentage = (NetProfit / NetRevenue) * 100`. |
+| 2026-12-04 | US-03 | What happens to inventory if an order is `FlaggedForReview`, or if requested quantity exceeds stock, or `NetRevenue <= 0`? | `FlaggedForReview` orders still record `OrderSale` movements immediately to reserve stock; insufficient stock rejects the entire order (`409 Conflict`); `NetRevenue <= 0` (100% discount) is flagged immediately as `FlaggedForReview` without dividing by zero. |

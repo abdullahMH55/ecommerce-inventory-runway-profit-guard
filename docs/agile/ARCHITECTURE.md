@@ -11,10 +11,15 @@
 
 ## 2. Core Domain Boundaries & Invariants
 
-- **Bounded Contexts / Modules:** `[Pending S0-03 Core Entities lock]`
+- **Confirmed Core Entities (S0-03) & Sprint 1 Vertical Slicing:**
+  - **Active in Sprint 1:** `Merchant` (tenant root & profit settings), `Product` (SKU, `UnitCost`, `LeadTimeDays`, `SafetyStock`), `Order` & `OrderItem` (captures `UnitCostSnapshot` at order time), `InventoryMovement` (append-only ledger).
+  - **Deferred to Sprint 2 (Vertical Slicing):** `PurchaseOrder` (`Draft` → `PendingApproval` → `Approved` → `Received`), JWT authentication, HMAC webhook verification, and Redis idempotency keys.
 - **Critical Domain Invariants:**
   - `Domain` has zero dependencies on EF Core, ASP.NET Core, HTTP, or infrastructure packages.
-  - Inventory movements are append-only (`Restock`, `OrderSale`, `ReturnRestock`, `ManualAdjustment`); stock balance is never overwritten directly.
+  - All tenant-owned entities (`Product`, `Order`, `InventoryMovement`, and later `PurchaseOrder`) carry `MerchantId` for strict multi-tenant isolation; `SkuCode` is unique per `(MerchantId, SkuCode)`.
+  - `OrderItem` stores an immutable `UnitCostSnapshot` copied from `Product.UnitCost` when the order is ingested so later product cost updates never mutate historical order margins.
+  - Inventory movements are append-only (`Restock`, `OrderSale`, `ReturnRestock`, `ManualAdjustment`); current stock is `SUM(QuantityDelta)` and is never overwritten directly or allowed to drop below zero (`409 Conflict` / `400 Bad Request`).
+  - Order ingestion (`POST /api/orders`) persists `Order`, `OrderItems`, and `OrderSale` movements atomically within a single database transaction.
 
 ## 3. Data Model & Flows (Mermaid Diagrams)
 
