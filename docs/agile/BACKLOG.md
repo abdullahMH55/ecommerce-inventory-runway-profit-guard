@@ -6,7 +6,7 @@
 
 - **US-04 (Planned):** Full JWT Authentication & Tenant Identity Scoping (deferred from US-01 out of scope).
 - **US-05 (Planned):** Webhook HMAC Signature Validation & Redis Idempotency Keys (deferred from US-03 out of scope).
-- **US-06 (Planned):** Manual Merchant Override (`Approved` / `Rejected`) for `FlaggedForReview` Orders (deferred from US-03 out of scope).
+- **US-06 (Planned):** Manual Merchant Override (`Approved` / `Rejected`) for `FlaggedForReview` Orders, recording `ReturnRestock` on rejection/cancellation to release reserved stock (deferred from US-03 out of scope).
 - **US-07 (Planned):** 30-Day Sales Velocity, `DaysOfCover` Forecasting & `PurchaseOrder` Draft Generation (`Draft -> PendingApproval -> Approved -> Received`).
 - **US-08 (Planned):** Edit/Delete Products & `ReturnRestock` Flow.
 
@@ -28,7 +28,7 @@
 - **Acceptance Criteria:**
   1. **Given** an existing product belonging to a merchant, **When** a `Restock` movement with positive quantity (e.g. `+50`) is recorded, **Then** the movement is persisted and querying current stock returns `50`.
   2. **Given** a product with stock balance `20`, **When** a `ManualAdjustment` of `-5` is recorded, **Then** the calculated stock balance becomes `15`.
-  3. **Given** a product with stock balance `10`, **When** a `ManualAdjustment` tries to deduct `15` (below zero), **Then** reject with `400 Bad Request` or `409 Conflict` without modifying the ledger.
+  3. **Given** a product with stock balance `10`, **When** a `ManualAdjustment` tries to deduct `15` (below zero), **Then** reject with `409 Conflict` without modifying the ledger.
   4. **Given** a movement with quantity `0`, **When** submitted, **Then** reject as invalid input (`400 Bad Request`).
 - **Out of Scope:** Automatic `OrderSale` deductions (`US-03`); `DaysOfCover` & 30-day sales velocity forecasting (Sprint 2).
 
@@ -46,6 +46,7 @@
 
 - **EPIC-ICE-01:** Per-SKU minimum margin floor overrides (deferred from MVP; MVP enforces order-level `MarginFloor` only).
 - **EPIC-ICE-02:** Multi-currency order conversion (deferred from MVP; MVP uses one fixed currency per merchant).
+- **EPIC-ICE-03:** Automatic cancellation (`ReturnRestock`) for `FlaggedForReview` orders left unreviewed for 48 hours (mitigates Inventory Starvation).
 
 ## Tracked Tech Debt
 

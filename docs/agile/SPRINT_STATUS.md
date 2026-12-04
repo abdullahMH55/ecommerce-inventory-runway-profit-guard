@@ -4,14 +4,14 @@
 - **Architecture:** Clean Architecture (Modular Monolith)
 - **Seniority Mode:** Junior (`Junior` | `Mid` | `Senior`)
 - **Current Sprint:** Sprint 1 (Goal: Enable merchant registration, catalog setup, opening stock ledger, and automatic Profit-Guard order evaluation)
-- **Current Iteration Stage:** Stage 2: Analysis
+- **Current Iteration Stage:** Stage 3: Design
 - **Last Updated:** 2026-12-04
 
 ## Active Sprint Backlog
 
-- [ ] **US-01:** Register Merchant Settings & Product Catalog (`2 pts` | `High` | `Stage 2: Analysis`)
-- [ ] **US-02:** Record Inventory Movements & Query Current Stock (`3 pts` | `High` | `Stage 2: Analysis`)
-- [ ] **US-03:** Ingest Order & Evaluate Profit-Guard Margin (`5 pts` | `High` | `Stage 2: Analysis`)
+- [ ] **US-01:** Register Merchant Settings & Product Catalog (`2 pts` | `High` | `Stage 3: Design`)
+- [ ] **US-02:** Record Inventory Movements & Query Current Stock (`3 pts` | `High` | `Stage 3: Design`)
+- [ ] **US-03:** Ingest Order & Evaluate Profit-Guard Margin (`5 pts` | `High` | `Stage 3: Design`)
 
 ## Open QA Bugs & Production Incidents
 
@@ -27,4 +27,4 @@
 
 ## Next Session Focus
 
-- Complete **Stage 2: Lightweight Analysis** for Sprint 1 (`Order` State Transitions & Edge-Case Matrix) and get `[Tech Lead]` sign-off before **Stage 3: Lightweight Design**.
+- Complete **Stage 3: Lightweight Design** for Sprint 1 (API Contracts, EF Core Schema/Indexes/Concurrency, Rich Domain Invariants) and get `[Tech Lead]` `ACCEPTED` sign-off before opening the first `feature/...` branch in **Stage 4**.
