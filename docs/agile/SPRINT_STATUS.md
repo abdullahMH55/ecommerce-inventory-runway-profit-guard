@@ -4,14 +4,14 @@
 - **Architecture:** Clean Architecture (Modular Monolith)
 - **Seniority Mode:** Junior (`Junior` | `Mid` | `Senior`)
 - **Current Sprint:** Sprint 1 (Goal: Enable merchant registration, catalog setup, opening stock ledger, and automatic Profit-Guard order evaluation)
-- **Current Iteration Stage:** Stage 3: Design
-- **Last Updated:** 2026-12-04
+- **Current Iteration Stage:** Stage 4: Implementation & PR
+- **Last Updated:** 2026-12-08
 
 ## Active Sprint Backlog
 
-- [ ] **US-01:** Register Merchant Settings & Product Catalog (`2 pts` | `High` | `Stage 3: Design`)
-- [ ] **US-02:** Record Inventory Movements & Query Current Stock (`3 pts` | `High` | `Stage 3: Design`)
-- [ ] **US-03:** Ingest Order & Evaluate Profit-Guard Margin (`5 pts` | `High` | `Stage 3: Design`)
+- [ ] **US-01:** Register Merchant Settings & Product Catalog (`2 pts` | `High` | `In Progress` | Branch: `feature/us-01-merchant-product-catalog`)
+- [ ] **US-02:** Record Inventory Movements & Query Current Stock (`3 pts` | `High` | `Stage 3: Design Accepted`)
+- [ ] **US-03:** Ingest Order & Evaluate Profit-Guard Margin (`5 pts` | `High` | `Stage 3: Design Accepted`)
 
 ## Open QA Bugs & Production Incidents
 
@@ -27,4 +27,4 @@
 
 ## Next Session Focus
 
-- Complete **Stage 3: Lightweight Design** for Sprint 1 (API Contracts, EF Core Schema/Indexes/Concurrency, Rich Domain Invariants) and get `[Tech Lead]` `ACCEPTED` sign-off before opening the first `feature/...` branch in **Stage 4**.
+- Implement **US-01** on `feature/us-01-merchant-product-catalog` via TDD (`Merchant` & `Product` rich domain entities + `Domain.UnitTests`, `Application` use cases, `Infrastructure` EF Core config/initial migration, `Api` endpoints + `ProblemDetails`) and submit PR #1 for `[Tech Lead]` review.
